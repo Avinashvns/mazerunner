@@ -1,30 +1,50 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:mazerunner/main.dart';
+import 'package:mazerunner/Utilities/game_state.dart';
+import 'package:mazerunner/Utilities/utilities.dart';
+import 'package:mazerunner/models/game_config.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Formatting helpers', () {
+    test('formatElapsedSeconds handles edge cases', () {
+      expect(formatElapsedSeconds(0), '00:00');
+      expect(formatElapsedSeconds(9), '00:09');
+      expect(formatElapsedSeconds(75), '01:15');
+      expect(formatElapsedSeconds(-3), '00:00');
+    });
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  group('GameDifficulty India Edition', () {
+    test('has 6 selectable modes plus Daily Challenge', () {
+      expect(GameDifficulty.selectableModes.length, 6);
+      expect(GameDifficulty.daily.isDaily, isTrue);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('star rating rewards faster times', () {
+      const mode = GameDifficulty.easy;
+      final int threeStar = mode.threeStarSeconds(1);
+      final int twoStar = mode.twoStarSeconds(1);
+      expect(mode.calculateStars(1, threeStar), 3);
+      expect(mode.calculateStars(1, twoStar), 2);
+      expect(mode.calculateStars(1, twoStar + 10), 1);
+    });
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  group('GameState economy & streak', () {
+    test('tracks coins, spending, and daily completion', () {
+      final state = GameState.instance;
+      final int before = state.coins;
+      final bool spent = state.spendCoins(20);
+      expect(spent, isTrue);
+      expect(state.coins, before - 20);
+
+      final result = state.recordLevelCompletion(
+        difficulty: GameDifficulty.daily,
+        character: GameCharacter.banaras,
+        levelNumber: 1,
+        elapsedSeconds: 15,
+      );
+      expect(result.coinsEarned, greaterThan(0));
+      expect(state.isDailyCompletedToday, isTrue);
+    });
   });
 }

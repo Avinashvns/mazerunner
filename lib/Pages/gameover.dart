@@ -1,201 +1,193 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:lottie/lottie.dart';
-import 'package:mazerunner/Pages/game%20mode/Homepage.dart';
 import 'package:mazerunner/Pages/game_mode.dart';
+import 'package:mazerunner/Pages/game_screen.dart';
+import 'package:mazerunner/Utilities/game_state.dart';
 import 'package:mazerunner/Utilities/utilities.dart';
+import 'package:mazerunner/models/game_config.dart';
 
-class GameOver extends StatefulWidget {
-  const GameOver({super.key});
+class GameOver extends StatelessWidget {
+  const GameOver({
+    super.key,
+    required this.difficulty,
+    required this.character,
+  });
 
-  @override
-  State<GameOver> createState() => _GameOverState();
-}
-
-class _GameOverState extends State<GameOver> {
-  bool _isHovering = false;
+  final GameDifficulty difficulty;
+  final GameCharacter character;
 
   @override
   Widget build(BuildContext context) {
-    final hoverTransform = Matrix4.identity()..translate(0.0, -10.0, 0.0);
-    // final hoverTransform= Matrix4.identity()..scale(2.0);
-    final transform = _isHovering ? hoverTransform : Matrix4.identity();
-
-    final modeNames = {
-      "easy": "Easy mode",
-      "medium": "Medium mode",
-      "hard": "Hard mode",
-    };
-
-    final mode = Utilities.mode;
-    final modeText = modeNames[mode];
+    final GameState state = GameState.instance;
+    final bool hi = state.isHindi;
+    final int earnedStars = state.starsForDifficulty(difficulty);
+    final int maxStars = difficulty.totalLevels * 3;
+    final int totalSeconds = state.totalBestTimeForDifficulty(difficulty);
 
     return Scaffold(
-      backgroundColor: Colors.red,
-      body: SafeArea(
-        child: Container(
-          width: double.infinity,
-          decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                  colors: [Colors.red, Colors.white],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter)),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // if (!_showText) // Placeholder to maintain layout
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(30),
-                          bottomRight: Radius.circular(30))),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 30,
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 28,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.cardDark,
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: const Color(0xFF334155)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
                       ),
-                      Text(
-                        "Congratulations",
+                      decoration: BoxDecoration(
+                        color: difficulty.accentColor.withAlpha(45),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${difficulty.label.toUpperCase()} MASTER',
                         style: TextStyle(
-                            fontSize: 30,
-                            color: Colors.red,
-                            fontWeight: FontWeight.bold),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.2,
+                          color: difficulty.accentColor,
+                        ),
                       ),
-                      SizedBox(
-                        height: 15,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      hi ? 'मोड पूरा हुआ!' : 'Mode Completed!',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
                       ),
-
-                      Container(
-                        // margin: const EdgeInsets.only(bottom: 0.5),
-                        padding: const EdgeInsets.all(20),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      hi
+                          ? '${character.name} के साथ सभी ${difficulty.totalLevels} लेवल्स पार!'
+                          : 'You cleared all ${difficulty.totalLevels} mazes with ${character.name}.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        color: Color(0xFF94A3B8),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 185,
+                      child: Lottie.asset(
+                        'assets/animations/boom.json',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SummaryStat(
+                            icon: Icons.star_rounded,
+                            iconColor: AppColors.gold,
+                            value: '$earnedStars / $maxStars',
+                            label: hi ? 'स्टार्स' : 'Stars Earned',
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _SummaryStat(
+                            icon: Icons.timer_outlined,
+                            iconColor: AppColors.primary,
+                            value: formatElapsedSeconds(totalSeconds),
+                            label: hi ? 'बेस्ट समय' : 'Best Total Time',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
-                            color: Colors.black,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(50.0),
-                              bottomRight: Radius.circular(50.0),
-                            )),
-                        child: Text(
-                          "You have Completed the",
-                          style: TextStyle(
-                            fontSize: 22,
-                            color: Colors.white,
+                          gradient: AppColors.accentGradient,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onPressed: () {
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => const GameMode(),
+                              ),
+                              (route) => route.isFirst,
+                            );
+                          },
+                          icon: const Icon(Icons.explore_rounded),
+                          label: Text(
+                            hi ? 'दूसरा मोड चुनें' : 'CHOOSE ANOTHER MODE',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
                           ),
                         ),
                       ),
-                      // Image
-
-                      // Utilities.mode=="easy"?
-                      // Text(
-                      //   "${Utilities.mode} mode",
-                      //   style: TextStyle(
-                      //     fontSize: 22,
-                      //     color: Colors.black,
-                      //   ),
-                      // ): SizedBox(),
-                      // Utilities.mode=="medium"?
-                      // Text(
-                      //   "${Utilities.mode} mode",
-                      //   style: TextStyle(
-                      //     fontSize: 22,
-                      //     color: Colors.black,
-                      //   ),
-                      // ): SizedBox(),
-                      // Utilities.mode=="hard"?
-                      // Text(
-                      //   "${Utilities.mode} mode",
-                      //   style: TextStyle(
-                      //     fontSize: 22,
-                      //     color: Colors.black,
-                      //   ),
-                      // ): SizedBox(),
-
-                      // Game Mode print
-
-                      modeText != null
-                          ? Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                  color: Colors.black,
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(50.0),
-                                    bottomRight: Radius.circular(50.0),
-                                  )),
-                              child: Text(modeText,
-                                  style: TextStyle(
-                                      fontSize: 22,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold)),
-                            )
-                          : SizedBox(),
-
-                      SizedBox(
-                        height: 60,
-                      ),
-                      Lottie.asset("assets/animations/boom.json",fit: BoxFit.fill),
-
-                      Center(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _isHovering = !_isHovering;
-                              if (Utilities.mode == "easy") {
-                                Utilities.easycol = 2;
-                                Utilities.easyrow = 2;
-                                Utilities.easylevel = 1;
-                              }
-                              if (Utilities.mode == "medium") {
-                                Utilities.mediumcol = 7;
-                                Utilities.mediumrow = 7;
-                                Utilities.mediumlevel = 10;
-                              }
-                              if (Utilities.mode == "hard") {
-                                Utilities.row = 12;
-                                Utilities.col = 12;
-                                Utilities.level = 19;
-                              }
-                            });
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => GameMode(),
-                                ));
-                          },
-                          child: AnimatedContainer(
-                              padding: const EdgeInsets.all(20),
-                              alignment: Alignment.center,
-                              // height:  100,
-                              width: 300,
-                              // color: Colors.red,
-                              decoration: BoxDecoration(
-                                  color: Colors.red,
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(30.0),
-                                    bottomRight: Radius.circular(30.0),
-                                  )),
-                              duration: Duration(milliseconds: 200),
-                              transform: transform,
-                              child: Text("FINISHED",
-                              style: TextStyle(
-                                fontSize: 28,
-                                color: Colors.white
-                              ),)),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFCBD5E1),
+                          side: const BorderSide(color: Color(0xFF334155)),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => GameScreen(
+                                difficulty: difficulty,
+                                character: character,
+                                levelNumber: 1,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.replay_rounded),
+                        label: Text(
+                          hi
+                              ? '${difficulty.localizedLabel(true)} फिर खेलें'
+                              : 'Replay ${difficulty.label}',
                         ),
                       ),
-                      SizedBox(
-                        height: 30,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -203,49 +195,49 @@ class _GameOverState extends State<GameOver> {
   }
 }
 
-// Column(
-//   children: [
-//     Text(
-//       "Game Over",
-//       style: TextStyle(fontSize: 80),
-//     ),
-//     SizedBox(
-//       height: 20,
-//     ),
-//     Center(
-//       child: GestureDetector(
-//         onTap: (){
-//           setState(() {
-//             _isHovering= !_isHovering;
-//             if(Utilities.mode=="easy"){
-//               Utilities.easycol=2;
-//               Utilities.easyrow=2;
-//               Utilities.easylevel=1;
-//             }
-//             if(Utilities.mode=="medium"){
-//               Utilities.mediumcol=7;
-//               Utilities.mediumrow=7;
-//               Utilities.mediumlevel=10;
-//             }
-//             if(Utilities.mode=="hard"){
-//               Utilities.row=12;
-//               Utilities.col=12;
-//               Utilities.level=19;
-//             }
-//
-//           });
-//           Navigator.push(context, MaterialPageRoute(builder: (context) => GameMode(),));
-//         },
-//         child: AnimatedContainer(
-//           padding: const EdgeInsets.all(10),
-//           // height:  100,
-//           // width: 100,
-//           color: Colors.red,
-//           duration: Duration(milliseconds: 200),
-//           transform: transform,
-//           child: Text("Restart Game")
-//         ),
-//       ),
-//     ),
-//   ],
-// ),
+class _SummaryStat extends StatelessWidget {
+  const _SummaryStat({
+    required this.icon,
+    required this.iconColor,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceDark,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: iconColor, size: 24),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              color: Color(0xFF94A3B8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

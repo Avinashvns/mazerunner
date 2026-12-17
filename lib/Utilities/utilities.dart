@@ -1,53 +1,37 @@
+import 'package:flutter/material.dart';
 
+/// Shared brand palette and formatting helpers used across all screens.
+class AppColors {
+  const AppColors._();
 
-import 'dart:math';
-import 'dart:ui';
+  static const Color primary = Color(0xFFFF5A3D);
+  static const Color surfaceDark = Color(0xFF0F172A);
+  static const Color cardDark = Color(0xFF1E293B);
+  static const Color gold = Color(0xFFFBBF24);
 
-class Utilities{
-  static int easycol=2;
-  static int easyrow=2;
-  static int easylevel=1;
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [Color(0xFF17153B), Color(0xFF2E236C), Color(0xFF0F172A)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 
-  static int mediumcol=7;
-  static int mediumrow=7;
-  static int mediumlevel=10;
+  static const LinearGradient accentGradient = LinearGradient(
+    colors: [Color(0xFFFF6B4A), Color(0xFFEF4444)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 
-  static int col=12;
-  static int row=12;
-  static int level=18;
-
-  static String mode="";
-
-  static String timerMessage="";
-  static String selecttile="";
+  static const LinearGradient desiGradient = LinearGradient(
+    colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 }
 
-// Color getRandomColor() {
-//   Random random = Random();
-//   return Color.fromRGBO(
-//     random.nextInt(256), // Red
-//     random.nextInt(256), // Green
-//     random.nextInt(256), // Blue
-//     1.0, // Opacity
-//   );
-// }
-
-// Generate Random Color with Condition
-Color getRandomColor() {
-  Random random = Random();
-
-  // Generate random RGB values for the color
-  int red = random.nextInt(256);
-  int green = random.nextInt(256);
-  int blue = random.nextInt(256);
-
-  // Check if the generated color is yellow
-  // if (red > 200 && green > 200 && blue < 50) {
-  if (red > 0 && green > 0 && blue < 0) {
-    // If it's close to yellow, generate a different color
-    return getRandomColor();
-  } else {
-    // Otherwise, return the generated color
-    return Color.fromRGBO(red, green, blue, 1.0);
-  }
+/// Formats seconds into compact MM:SS clock notation.
+String formatElapsedSeconds(int totalSeconds) {
+  final int safe = totalSeconds < 0 ? 0 : totalSeconds;
+  final String minutes = (safe ~/ 60).toString().padLeft(2, '0');
+  final String seconds = (safe % 60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
 }
