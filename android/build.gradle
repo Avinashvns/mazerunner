@@ -10,6 +10,13 @@ subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 subprojects {
+    afterEvaluate { p ->
+        if (p.extensions.findByName('android') != null && p.name != 'app') {
+            p.android.compileSdkVersion 36
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(':app')
 }
 
